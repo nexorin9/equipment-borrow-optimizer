@@ -1,0 +1,40 @@
+# Environment
+.env
+venv/
+.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Node
+node_modules/
+
+# Next.js
+.next/
+.nuxt/
+
+# Coverage
+coverage/
+
+# Logs
+logs/
+*.log
+
+# Runtime data
+data/*.csv
+!data/config.yaml
+
+# Misc
+score.json
+*.tmp
+*.temp
+.DS_Store

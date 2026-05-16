@@ -1,0 +1,236 @@
+# 会签路径配置文件
+# 医院生命支持设备紧急借用流程配置
+
+workflows:
+  # 默认借用路径：使用科室 → 设备科 → 对方科室 → 医务科
+  - name: default
+    from_node: 使用科室
+    to_node: 设备科
+    avg_wait_hours: 2.0
+
+  - name: default
+    from_node: 设备科
+    to_node: 对方科室
+    avg_wait_hours: 1.0
+
+  - name: default
+    from_node: 对方科室
+    to_node: 医务科
+    avg_wait_hours: 3.0
+
+  # 备用路径（急诊绿色通道）：使用科室 → 急诊科 → 医务科
+  - name: emergency_channel
+    from_node: 使用科室
+    to_node: 急诊科
+    avg_wait_hours: 0.5
+
+  - name: emergency_channel
+    from_node: 急诊科
+    to_node: 医务科
+    avg_wait_hours: 1.0
+
+  # 直接调用路径（手术室内调用）：使用科室 → 手术室
+  - name: direct_or
+    from_node: 使用科室
+    to_node: OR
+    avg_wait_hours: 0.25
+
+  # ICU内部调用：使用科室 → ICU
+  - name: icu_internal
+    from_node: 使用科室
+    to_node: ICU
+    avg_wait_hours: 0.5
+
+  # ICU借用路径：ICU → 设备科 → 对方科室 → 医务科
+  - name: icu_borrow
+    from_node: ICU
+    to_node: 设备科
+    avg_wait_hours: 2.0
+
+  - name: icu_borrow
+    from_node: 设备科
+    to_node: 对方科室
+    avg_wait_hours: 1.0
+
+  - name: icu_borrow
+    from_node: 对方科室
+    to_node: 医务科
+    avg_wait_hours: 3.0
+
+  # ICU到手术室借用路径：ICU → OR
+  - name: icu_to_or
+    from_node: ICU
+    to_node: OR
+    avg_wait_hours: 0.5
+
+  # 设备科协调路径：使用科室 → 设备科 → 医务科
+  - name: equipment_coordinator
+    from_node: 使用科室
+    to_node: 设备科
+    avg_wait_hours: 2.0
+
+  - name: equipment_coordinator
+    from_node: 设备科
+    to_node: 医务科
+    avg_wait_hours: 3.0
+
+  # 心内科专用路径
+  - name: cardiology
+    from_node: 使用科室
+    to_node: CARDIO
+    avg_wait_hours: 1.5
+
+  - name: cardiology
+    from_node: CARDIO
+    to_node: 医务科
+    avg_wait_hours: 3.0
+
+  # 呼吸内科专用路径
+  - name: pulmonology
+    from_node: 使用科室
+    to_node: PULMO
+    avg_wait_hours: 1.5
+
+  - name: pulmonology
+    from_node: PULMO
+    to_node: 医务科
+    avg_wait_hours: 3.0
+
+nodes:
+  # 科室节点
+  - id: ICU
+    name: 重症医学科
+    type: dept
+    timeout_hours: 4
+
+  - id: OR
+    name: 手术室
+    type: dept
+    timeout_hours: 2
+
+  - id: CCU
+    name: 心血管内科
+    type: dept
+    timeout_hours: 3
+
+  - id: ER
+    name: 急诊科
+    type: dept
+    timeout_hours: 1
+
+  - id: CARDIO
+    name: 心内科
+    type: dept
+    timeout_hours: 3
+
+  - id: PULMO
+    name: 呼吸内科
+    type: dept
+    timeout_hours: 3
+
+  - id: NEURO
+    name: 神经内科
+    type: dept
+    timeout_hours: 3
+
+  - id: GENERAL
+    name: 普通内科
+    type: dept
+    timeout_hours: 4
+
+  - id: PEDIA
+    name: 儿科
+    type: dept
+    timeout_hours: 3
+
+  - id: SURGERY
+    name: 普外科
+    type: dept
+    timeout_hours: 2
+
+  # 审批节点
+  - id: 设备科
+    name: 设备科
+    type: approval
+    timeout_hours: 8
+
+  - id: 医务科
+    name: 医务科
+    type: approval
+    timeout_hours: 12
+
+  - id: 急诊科
+    name: 急诊科
+    type: approval
+    timeout_hours: 2
+
+  - id: 对方科室
+    name: 对方科室
+    type: approval
+    timeout_hours: 4
+
+  # 虚拟起点/终点
+  - id: 使用科室
+    name: 使用科室（起点）
+    type: virtual
+    timeout_hours: 0
+
+timeouts:
+  # 各节点超时阈值（小时）
+  default: 24
+  critical: 2
+  urgent: 6
+  normal: 12
+  low: 48
+
+  # 各节点单独超时
+  nodes:
+    设备科: 8
+    医务科: 12
+    对方科室: 4
+    急诊科: 2
+    ICU: 4
+    OR: 2
+    CCU: 3
+    ER: 1
+
+# 急迫程度定义
+urgency_levels:
+  critical:
+    description: 极急（生命垂危）
+    max_wait_hours: 2
+    skip_optional_nodes: true
+    color: red
+
+  urgent:
+    description: 紧急（手术急需）
+    max_wait_hours: 6
+    skip_optional_nodes: false
+    color: yellow
+
+  normal:
+    description: 正常（常规借用）
+    max_wait_hours: 12
+    skip_optional_nodes: false
+    color: green
+
+  low:
+    description: 非紧急（计划借用）
+    max_wait_hours: 48
+    skip_optional_nodes: false
+    color: blue
+
+# 默认等待时间（无历史数据时使用）
+default_wait_times:
+  使用科室->设备科: 2.0
+  设备科->对方科室: 1.0
+  对方科室->医务科: 3.0
+  使用科室->急诊科: 0.5
+  急诊科->医务科: 1.0
+  使用科室->OR: 0.25
+  使用科室->ICU: 0.5
+  设备科->医务科: 3.0
+  使用科室->CARDIO: 1.5
+  CARDIO->医务科: 3.0
+  使用科室->PULMO: 1.5
+  PULMO->医务科: 3.0
